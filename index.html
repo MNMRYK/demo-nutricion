@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nutrición PNI Integrativa | Recupera tu salud digestiva</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Lora (Serif para autoridad médica) y Outfit (Sans-serif moderna para UI) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- PARTE CSS: CONFIGURACIÓN TAILWIND -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Outfit"', 'sans-serif'],
+                        serif: ['"Lora"', 'serif'],
+                    },
+                    colors: {
+                        baseGray: '#F8FAFC',    /* Gris perla muy claro / Blanco roto */
+                        pniGreen: '#789B90',    /* Verde salvia oscuro / Menta apagado */
+                        pniGreenLight: '#E8F0ED', /* Fondo muy suave derivado del verde */
+                        accentBlue: '#64748B',  /* Azul polvo / Grisáceo */
+                        textDark: '#1E293B',    /* Gris pizarra oscuro para textos */
+                        textMuted: '#475569',   /* Gris medio para párrafos */
+                        wappGreen: '#DCF8C6',   /* Verde clásico de burbuja de WhatsApp */
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- PARTE CSS: ESTILOS NATIVOS Y SPA -->
+    <style>
+        body {
+            background-color: #F8FAFC;
+            color: #1E293B;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Ocultar barra de scroll pero mantener funcionalidad */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #F8FAFC; }
+        ::-webkit-scrollbar-thumb { background: #789B90; border-radius: 10px; }
+
+        /* Lógica SPA: Ocultar todas las pestañas por defecto y mostrar la activa */
+        .tab-content {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.4s ease-in-out;
+        }
+        .tab-content.active {
+            display: block;
+            opacity: 1;
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Menú Activo */
+        .nav-link.active {
+            color: #789B90;
+            font-weight: 600;
+        }
+        .nav-link.active::after {
+            content: '';
+            display: block;
+            width: 100%;
+            height: 2px;
+            background-color: #789B90;
+            margin-top: 4px;
+            border-radius: 2px;
+        }
+
+        /* Toast de Notificaciones */
+        #toast {
+            visibility: hidden;
+            opacity: 0;
+            transition: visibility 0s, opacity 0.3s linear;
+        }
+        #toast.show {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        /* Detalles estéticos para Burbujas de WhatsApp */
+        .bubble-tail-right::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: -10px;
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(135deg, #DCF8C6 0%, #DCF8C6 50%, transparent 50%, transparent);
+            border-radius: 0 50% 0 0;
+        }
+        
+        /* Personalizar Checkboxes/Radios */
+        input[type="radio"], input[type="checkbox"] {
+            accent-color: #789B90;
+        }
+    </style>
+</head>
+<!-- Prevenir scroll horizontal no deseado en móviles -->
+<body class="flex flex-col min-h-screen overflow-x-hidden">
+
+    <!-- PARTE HTML: NAVEGACIÓN -->
+    <nav class="sticky top-0 bg-white/90 backdrop-blur-lg border-b border-slate-200 z-50 transition-all shadow-sm">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+            
+            <!-- Logo -->
+            <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('inicio')">
+                <div class="w-10 h-10 bg-pniGreenLight rounded-full flex items-center justify-center text-pniGreen">
+                    <i class="fa-solid fa-seedling text-lg"></i>
+                </div>
+                <div>
+                    <span class="font-serif font-semibold text-xl text-textDark block leading-none">Dra. Elena Costa</span>
+                    <span class="font-sans text-[10px] text-accentBlue uppercase tracking-widest font-medium">Nutrición & PNI</span>
+                </div>
+            </div>
+
+            <!-- Navegación Desktop -->
+            <div class="hidden md:flex gap-8 items-center text-accentBlue text-sm font-medium mt-1">
+                <button onclick="switchTab('inicio')" class="nav-link active hover:text-pniGreen transition-colors flex flex-col" data-target="inicio">Inicio</button>
+                <button onclick="switchTab('academia')" class="nav-link hover:text-pniGreen transition-colors flex flex-col" data-target="academia">Academia</button>
+                <button onclick="switchTab('panel')" class="nav-link hover:text-pniGreen transition-colors flex flex-col" data-target="panel">Mi Panel</button>
+            </div>
+
+            <!-- Botón Reserva Desktop -->
+            <button onclick="switchTab('panel')" class="hidden md:block bg-pniGreen hover:bg-textDark text-white px-6 py-2.5 rounded-full text-sm font-medium transition-colors shadow-sm">
+                Pedir Cita
+            </button>
+
+            <!-- Botón Hamburguesa Móvil -->
+            <button id="mobile-menu-btn" class="md:hidden text-textDark hover:text-pniGreen focus:outline-none transition-colors">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Menú Móvil Desplegable -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-slate-100 absolute w-full left-0 top-full shadow-2xl z-50">
+            <div class="flex flex-col p-6 space-y-4">
+                <button onclick="switchTab('inicio'); closeMobileMenu()" class="text-left text-textDark font-medium text-lg border-b border-slate-50 pb-3">Inicio</button>
+                <button onclick="switchTab('academia'); closeMobileMenu()" class="text-left text-textDark font-medium text-lg border-b border-slate-50 pb-3">Academia de Salud</button>
+                <button onclick="switchTab('panel'); closeMobileMenu()" class="text-left text-textDark font-medium text-lg border-b border-slate-50 pb-3">Área de Paciente</button>
+                <button onclick="switchTab('panel'); closeMobileMenu()" class="bg-pniGreen text-white text-center py-3.5 rounded-xl font-medium mt-2 shadow-sm">Agendar Cita Clínica</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- TRUST BAR INMEDIATA -->
+    <div class="bg-white py-2.5 border-b border-slate-200 text-center px-4">
+        <p class="text-[11px] sm:text-xs font-medium text-accentBlue flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-3">
+            <span class="flex items-center gap-1.5"><i class="fa-solid fa-user-doctor text-pniGreen"></i> Nº Colegiada: AND-54321</span>
+            <span class="hidden sm:inline">|</span>
+            <span class="flex items-center gap-1.5"><i class="fa-solid fa-microscope text-pniGreen"></i> Especialista en PNI Clínica, SIBO y Microbiota</span>
+        </p>
+    </div>
+
+    <main class="flex-grow">
+
+        <!-- ========================================== -->
+        <!-- PESTAÑA: INICIO (Página de Ventas)         -->
+        <!-- ========================================== -->
+        <div id="inicio" class="tab-content active">
+            
+            <!-- HERO SECTION -->
+            <header class="relative px-6 py-16 md:py-24 max-w-7xl mx-auto flex flex-col md:flex-row items-center gap-12">
+                <div class="md:w-1/2 relative z-10">
+                    <span class="bg-pniGreenLight text-pniGreen text-xs font-bold px-3 py-1 rounded-full uppercase tracking-widest mb-6 inline-block">Medicina Integrativa</span>
+                    <h1 class="font-serif text-4xl md:text-5xl lg:text-6xl text-textDark leading-tight mb-6">
+                        Recupera tu salud digestiva y vuelve a <span class="text-pniGreen italic">comer sin miedo.</span>
+                    </h1>
+                    <p class="text-textMuted text-lg font-light mb-8 max-w-lg leading-relaxed">
+                        Abordamos la inflamación crónica desde la raíz. A través de la Psiconeuroinmunología clínica (PNI), unimos nutrición, sistema hormonal y microbiota para devolverte tu calidad de vida.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <button onclick="switchTab('panel')" class="bg-pniGreen hover:bg-pniGreen/90 text-white px-8 py-4 rounded-2xl font-medium shadow-md transition-all text-center">
+                            Comenzar mi recuperación
+                        </button>
+                    </div>
+                </div>
+                <div class="md:w-1/2 w-full">
+                    <!-- Imagen estética limpia médico-natural -->
+                    <div class="relative w-full aspect-[4/3] rounded-3xl overflow-hidden shadow-xl">
+                        <img src="https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=800&q=80" alt="Nutrición Saludable" class="w-full h-full object-cover">
+                        <!-- Badge flotante -->
+                        <div class="absolute bottom-6 left-6 bg-white/90 backdrop-blur-md p-4 rounded-2xl shadow-lg flex items-center gap-4">
+                            <div class="w-12 h-12 bg-pniGreenLight rounded-full flex items-center justify-center text-pniGreen text-xl">
+                                <i class="fa-solid fa-leaf"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-bold text-textDark">Enfoque 100% Causal</p>
+                                <p class="text-xs text-textMuted">Tratamos el origen, no el síntoma</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- EL ANTIENFOQUE (Sobre Mí) -->
+            <section class="bg-white py-20 px-6 border-y border-slate-100">
+                <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center gap-12 lg:gap-20">
+                    <div class="md:w-5/12 relative">
+                        <div class="aspect-square rounded-full overflow-hidden border-8 border-baseGray shadow-sm relative z-10">
+                            <img src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=600&q=80" alt="Dra. Elena Costa" class="w-full h-full object-cover">
+                        </div>
+                        <div class="absolute top-0 right-0 w-32 h-32 bg-pniGreenLight rounded-full -z-0 transform translate-x-4 -translate-y-4"></div>
+                    </div>
+                    <div class="md:w-7/12">
+                        <h2 class="font-serif text-3xl md:text-4xl text-textDark mb-6">No cuento calorías. <br><span class="text-accentBlue italic">Investigo la raíz de tu síntoma.</span></h2>
+                        <div class="w-16 h-1 bg-pniGreen mb-6 rounded-full"></div>
+                        <p class="text-textMuted font-light text-lg mb-6 leading-relaxed">
+                            Durante años, la nutrición clásica se ha centrado en el peso. Pero cuando tienes hinchazón severa, fatiga crónica, desajustes hormonales o enfermedades autoinmunes, hacer dieta no sirve de nada.
+                        </p>
+                        <p class="text-textMuted font-light text-lg mb-8 leading-relaxed">
+                            Mi trabajo como especialista en PNI es leer tus analíticas, entender cómo se comunican tu intestino y tu cerebro, y enseñarte a nutrirte para desinflamar y sanar desde la base científica.
+                        </p>
+                        <div class="bg-baseGray p-4 rounded-xl border border-slate-200 inline-block">
+                            <p class="font-medium text-textDark text-sm"><i class="fa-solid fa-signature text-pniGreen mr-2"></i> Dra. Elena Costa</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SERVICIOS ESPECIALIZADOS -->
+           <section class="py-24 px-6 bg-baseGray">
+                <div class="max-w-7xl mx-auto">
+                    <div class="text-center mb-16">
+                        <h2 class="font-serif text-3xl md:text-4xl text-textDark mb-4">Áreas de Intervención Clínica</h2>
+                        <p class="text-accentBlue font-light">Especialización en patologías complejas del sistema digestivo e inmune.</p>
+                    </div>
+
+                    <div class="grid md:grid-cols-3 gap-8">
+                        <div class="bg-white p-8 rounded-3xl shadow-sm hover:shadow-md transition-shadow border border-slate-100 group">
+                            <div class="w-14 h-14 bg-pniGreenLight rounded-2xl flex items-center justify-center text-pniGreen text-2xl mb-6 group-hover:scale-110 transition-transform">
+                                <i class="fa-solid fa-apple-whole"></i>
+                            </div>
+                            <h3 class="font-serif text-xl font-bold text-textDark mb-3">Salud Digestiva</h3>
+                            <p class="text-sm font-light text-textMuted mb-4">Tratamiento integral para SIBO, celiaquía, permeabilidad intestinal, Helicobacter Pylori y Enfermedad de Crohn.</p>
+                        </div>
+                        
+                        <div class="bg-white p-8 rounded-3xl shadow-sm hover:shadow-md transition-shadow border border-slate-100 group">
+                            <div class="w-14 h-14 bg-pniGreenLight rounded-2xl flex items-center justify-center text-pniGreen text-2xl mb-6 group-hover:scale-110 transition-transform">
+                                <i class="fa-solid fa-droplet"></i>
+                            </div>
+                            <h3 class="font-serif text-xl font-bold text-textDark mb-3">Salud Hormonal Femenina</h3>
+                            <p class="text-sm font-light text-textMuted mb-4">Regulación natural para Síndrome de Ovario Poliquístico (SOP), Endometriosis, amenorrea y transición a la menopausia.</p>
+                        </div>
+
+                        <div class="bg-white p-8 rounded-3xl shadow-sm hover:shadow-md transition-shadow border border-slate-100 group">
+                            <div class="w-14 h-14 bg-pniGreenLight rounded-2xl flex items-center justify-center text-pniGreen text-2xl mb-6 group-hover:scale-110 transition-transform">
+                                <i class="fa-solid fa-dna"></i>
+                            </div>
+                            <h3 class="font-serif text-xl font-bold text-textDark mb-3">Psiconeuroinmunología</h3>
+                            <p class="text-sm font-light text-textMuted mb-4">Abordaje de enfermedades autoinmunes (Hashimoto, artritis), fatiga crónica y modulación del sistema inmunitario.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- EL MÉTODO (Onboarding) -->
+            <section class="bg-white py-24 px-6 border-b border-slate-100">
+                <div class="max-w-6xl mx-auto">
+                    <h2 class="font-serif text-3xl md:text-4xl text-textDark mb-16 text-center">Tu camino hacia la salud real</h2>
+                    
+                    <div class="grid md:grid-cols-3 gap-10 relative">
+                        <!-- Línea conectora (visible en desktop) -->
+                        <div class="hidden md:block absolute top-12 left-1/6 right-1/6 h-0.5 bg-slate-100 z-0"></div>
+
+                        <!-- Step 1 -->
+                        <div class="relative z-10 flex flex-col items-center text-center">
+                            <div class="w-24 h-24 bg-white border-4 border-pniGreenLight rounded-full flex items-center justify-center mb-6 shadow-sm">
+                                <span class="font-serif text-3xl font-bold text-pniGreen">1</span>
+                            </div>
+                            <h4 class="font-bold text-textDark text-lg mb-2">Análisis Clínico Integral</h4>
+                            <p class="text-sm font-light text-textMuted">Completas un cuestionario profundo sobre tus síntomas, estilo de vida y aportas tus analíticas previas.</p>
+                        </div>
+
+                        <!-- Step 2 -->
+                        <div class="relative z-10 flex flex-col items-center text-center">
+                            <div class="w-24 h-24 bg-white border-4 border-pniGreenLight rounded-full flex items-center justify-center mb-6 shadow-sm">
+                                <span class="font-serif text-3xl font-bold text-pniGreen">2</span>
+                            </div>
+                            <h4 class="font-bold text-textDark text-lg mb-2">Videoconsulta Diagnóstica</h4>
+                            <p class="text-sm font-light text-textMuted">Nos reunimos online durante 60 min. Conectamos los puntos entre tu intestino, hormonas y sistema nervioso.</p>
+                        </div>
+
+                        <!-- Step 3 -->
+                        <div class="relative z-10 flex flex-col items-center text-center">
+                            <div class="w-24 h-24 bg-white border-4 border-pniGreenLight rounded-full flex items-center justify-center mb-6 shadow-sm">
+                                <span class="font-serif text-3xl font-bold text-pniGreen">3</span>
+                            </div>
+                            <h4 class="font-bold text-textDark text-lg mb-2">Pauta Personalizada</h4>
+                            <p class="text-sm font-light text-textMuted">Recibes tu plan de suplementación, alimentación antiinflamatoria y gestión del estrés en tu área privada.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TESTIMONIOS (Simulación WhatsApp) -->
+            <section class="py-24 px-6 bg-slate-50">
+                <div class="max-w-4xl mx-auto">
+                    <div class="text-center mb-16">
+                        <h2 class="font-serif text-3xl md:text-4xl text-textDark mb-4">Lo que cuentan mis pacientes</h2>
+                        <p class="text-accentBlue font-light">Mensajes reales que recibo en el seguimiento clínico.</p>
+                    </div>
+
+                    <!-- Chat Container -->
+                    <div class="bg-[#E5DDD5] max-w-2xl mx-auto rounded-[2rem] p-6 shadow-inner relative overflow-hidden" style="background-image: url('https://www.transparenttextures.com/patterns/cream-paper.png');">
+                        
+                        <div class="space-y-6">
+                            <!-- WhatsApp Bubble 1 -->
+                            <div class="flex justify-end">
+                                <div class="bg-wappGreen text-[#111B21] p-4 rounded-2xl rounded-tr-none shadow-sm max-w-[85%] relative bubble-tail-right">
+                                    <p class="text-sm leading-relaxed">¡Hola Elena! Te escribo casi llorando de alegría. Hoy he podido cenar fuera con amigas sin que se me hinche la barriga como si estuviera embarazada de 6 meses. Estoy alucinando, ¡gracias de corazón! 😭✨</p>
+                                    <span class="text-[10px] text-gray-500 float-right mt-2 ml-4">10:42 <i class="fa-solid fa-check-double text-blue-500"></i></span>
+                                </div>
+                            </div>
+
+                            <!-- WhatsApp Bubble 2 -->
+                            <div class="flex justify-end">
+                                <div class="bg-wappGreen text-[#111B21] p-4 rounded-2xl rounded-tr-none shadow-sm max-w-[85%] relative bubble-tail-right">
+                                    <p class="text-sm leading-relaxed">Solo llevo 3 semanas con la pauta para el SIBO y la niebla mental ha desaparecido por completo. Rindo el doble en el trabajo. Eres una crack.</p>
+                                    <span class="text-[10px] text-gray-500 float-right mt-2 ml-4">16:15 <i class="fa-solid fa-check-double text-blue-500"></i></span>
+                                </div>
+                            </div>
+                            
+                            <!-- WhatsApp Bubble 3 -->
+                            <div class="flex justify-end">
+                                <div class="bg-wappGreen text-[#111B21] p-4 rounded-2xl rounded-tr-none shadow-sm max-w-[85%] relative bubble-tail-right">
+                                    <p class="text-sm leading-relaxed">¡Me ha bajado la regla natural después de 8 meses de amenorrea! Sin pastillas, solo con la nutrición y los suplementos que pautamos. Mil gracias doctora 🙏🏼</p>
+                                    <span class="text-[10px] text-gray-500 float-right mt-2 ml-4">09:05 <i class="fa-solid fa-check-double text-blue-500"></i></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+
+        <!-- ========================================== -->
+        <!-- PESTAÑA: ACADEMIA / RECURSOS               -->
+        <!-- ========================================== -->
+        <div id="academia" class="tab-content py-16 md:py-24 px-6 bg-baseGray">
+            <div class="max-w-7xl mx-auto">
+                <div class="text-center mb-16">
+                    <span class="bg-pniGreenLight text-pniGreen text-xs font-bold px-3 py-1 rounded-full uppercase tracking-widest mb-4 inline-block">Autoconocimiento</span>
+                    <h2 class="font-serif text-3xl md:text-4xl text-textDark mb-4">Academia de Salud Integradora</h2>
+                    <p class="text-accentBlue font-light max-w-2xl mx-auto">Recursos digitales diseñados para que aprendas a interpretar las señales de tu cuerpo y tomes el control de tu salud a tu propio ritmo.</p>
+                </div>
+
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    
+                    <!-- Infoproducto 1: E-book -->
+                    <div class="bg-white rounded-[2rem] overflow-hidden shadow-sm border border-slate-100 hover:shadow-md transition-all group flex flex-col">
+                        <div class="h-48 bg-slate-100 relative overflow-hidden flex items-center justify-center">
+                            <i class="fa-solid fa-book-open text-6xl text-slate-300 group-hover:scale-110 transition-transform"></i>
+                            <span class="absolute top-4 left-4 bg-white/90 text-textDark text-[10px] font-bold px-3 py-1 rounded-full shadow-sm flex items-center gap-1.5"><i class="fa-solid fa-file-pdf text-red-500"></i> E-Book</span>
+                        </div>
+                        <div class="p-6 flex flex-col flex-grow">
+                            <h3 class="font-serif font-bold text-xl text-textDark mb-2">Recetario Antiinflamatorio Fase 1</h3>
+                            <p class="text-sm text-textMuted font-light mb-6 flex-grow">Más de 40 recetas libres de gluten, lácteos y azúcares refinados, diseñadas específicamente para sellar el intestino y calmar la inflamación basal.</p>
+                            <div class="flex items-center justify-between mt-auto pt-4 border-t border-slate-100">
+                                <span class="font-bold text-2xl text-pniGreen">27€</span>
+                                <button onclick="showToast('Añadiendo Recetario al carrito...')" class="bg-slate-100 hover:bg-pniGreen hover:text-white text-textDark px-5 py-2 rounded-xl text-sm font-medium transition-colors">Comprar</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Infoproducto 2: Mini-curso -->
+                    <div class="bg-white rounded-[2rem] overflow-hidden shadow-sm border border-slate-100 hover:shadow-md transition-all group flex flex-col">
+                        <div class="h-48 bg-slate-100 relative overflow-hidden flex items-center justify-center">
+                            <i class="fa-solid fa-play-circle text-6xl text-slate-300 group-hover:scale-110 transition-transform"></i>
+                            <span class="absolute top-4 left-4 bg-white/90 text-textDark text-[10px] font-bold px-3 py-1 rounded-full shadow-sm flex items-center gap-1.5"><i class="fa-solid fa-video text-pniGreen"></i> Mini-Curso</span>
+                        </div>
+                        <div class="p-6 flex flex-col flex-grow">
+                            <h3 class="font-serif font-bold text-xl text-textDark mb-2">Aprende a leer tus analíticas básicas</h3>
+                            <p class="text-sm text-textMuted font-light mb-6 flex-grow">Descubre qué valores pedir a tu médico y cómo interpretar tu tiroides, hierro y vitamina D desde un enfoque de salud óptima (no solo supervivencia).</p>
+                            <div class="flex items-center justify-between mt-auto pt-4 border-t border-slate-100">
+                                <div class="flex flex-col">
+                                    <span class="font-bold text-2xl text-pniGreen">45€</span>
+                                    <span class="text-[10px] text-accentBlue"><i class="fa-regular fa-clock"></i> 2h de vídeo</span>
+                                </div>
+                                <button onclick="showToast('Iniciando proceso de pago seguro...')" class="bg-slate-100 hover:bg-pniGreen hover:text-white text-textDark px-5 py-2 rounded-xl text-sm font-medium transition-colors">Comprar</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Infoproducto 3: E-book -->
+                    <div class="bg-white rounded-[2rem] overflow-hidden shadow-sm border border-slate-100 hover:shadow-md transition-all group flex flex-col">
+                        <div class="h-48 bg-slate-100 relative overflow-hidden flex items-center justify-center">
+                            <i class="fa-solid fa-book-open text-6xl text-slate-300 group-hover:scale-110 transition-transform"></i>
+                            <span class="absolute top-4 left-4 bg-white/90 text-textDark text-[10px] font-bold px-3 py-1 rounded-full shadow-sm flex items-center gap-1.5"><i class="fa-solid fa-file-pdf text-red-500"></i> E-Book + Guía</span>
+                        </div>
+                        <div class="p-6 flex flex-col flex-grow">
+                            <h3 class="font-serif font-bold text-xl text-textDark mb-2">Guía de Supervivencia SIBO</h3>
+                            <p class="text-sm text-textMuted font-light mb-6 flex-grow">Protocolos de alimentación baja en FODMAPs, gestión de las fases de die-off y cómo preparar tu sistema digestivo antes y después del tratamiento.</p>
+                            <div class="flex items-center justify-between mt-auto pt-4 border-t border-slate-100">
+                                <span class="font-bold text-2xl text-pniGreen">35€</span>
+                                <button onclick="showToast('Añadiendo Guía SIBO al carrito...')" class="bg-slate-100 hover:bg-pniGreen hover:text-white text-textDark px-5 py-2 rounded-xl text-sm font-medium transition-colors">Comprar</button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+
+        <!-- ========================================== -->
+        <!-- PESTAÑA: MI PANEL (Área Privada Paciente)  -->
+        <!-- ========================================== -->
+        <div id="panel" class="tab-content py-16 md:py-24 px-6">
+            <div class="max-w-6xl mx-auto">
+                
+                <!-- Cabecera Bienvenida -->
+                <div class="bg-white p-8 md:p-10 rounded-[2rem] shadow-sm border border-slate-200 mb-10 flex flex-col md:flex-row items-center justify-between gap-6">
+                    <div>
+                        <h2 class="font-serif text-3xl font-bold text-textDark mb-2">Hola, María</h2>
+                        <p class="text-pniGreen font-medium">Tu intestino está en proceso de sanación <i class="fa-solid fa-leaf ml-1"></i></p>
+                    </div>
+                    <div class="bg-pniGreenLight/50 px-5 py-3 rounded-xl border border-pniGreen/20">
+                        <p class="text-[10px] uppercase tracking-widest text-accentBlue font-bold mb-1">Fase Actual</p>
+                        <p class="text-sm font-medium text-textDark">Semana 3: Protocolo Erradicación SIBO</p>
+                    </div>
+                </div>
+
+                <div class="grid lg:grid-cols-2 gap-10">
+                    
+                    <!-- Columna Izquierda: Cita y Descargas -->
+                    <div class="space-y-10">
+                        
+                        <!-- Caja de Próxima Cita -->
+                        <div class="bg-white p-8 rounded-[2rem] shadow-sm border border-slate-200">
+                            <h3 class="font-serif text-xl font-bold text-textDark mb-6 flex items-center gap-3">
+                                <i class="fa-solid fa-video text-pniGreen"></i> Próxima Videoconsulta
+                            </h3>
+                            <div class="bg-baseGray rounded-2xl p-5 mb-6 border border-slate-100">
+                                <p class="text-xs uppercase tracking-widest text-accentBlue font-semibold mb-2">Revisión de Síntomas</p>
+                                <div class="flex items-center gap-4 text-textDark font-medium">
+                                    <span class="flex items-center gap-2 bg-white px-4 py-2 rounded-xl shadow-sm"><i class="fa-regular fa-calendar text-pniGreen"></i> 24 Oct</span>
+                                    <span class="flex items-center gap-2 bg-white px-4 py-2 rounded-xl shadow-sm"><i class="fa-regular fa-clock text-pniGreen"></i> 17:30 h</span>
+                                </div>
+                            </div>
+                            <button onclick="showToast('Conectando a la sala clínica segura...')" class="w-full bg-pniGreen hover:bg-textDark text-white font-medium py-4 rounded-2xl transition-colors flex justify-center items-center gap-2 shadow-md">
+                                Entrar a mi revisión online
+                            </button>
+                            <p class="text-[10px] text-center text-accentBlue mt-4"><i class="fa-solid fa-lock mr-1"></i> Conexión segura RGPD</p>
+                        </div>
+
+                        <!-- NUEVA FUNCIONALIDAD: Archivos Médicos -->
+                        <div class="bg-white p-8 rounded-[2rem] shadow-sm border border-slate-200">
+                            <h3 class="font-serif text-xl font-bold text-textDark mb-6 flex items-center gap-3">
+                                <i class="fa-regular fa-folder-open text-pniGreen"></i> Mis Archivos Médicos
+                            </h3>
+                            <div class="space-y-3">
+                                <!-- Archivo 1 -->
+                                <button onclick="downloadFile('Pauta_Semana_3.pdf')" class="w-full flex items-center p-4 bg-baseGray hover:bg-pniGreenLight/50 border border-slate-100 hover:border-pniGreen/30 rounded-2xl transition-colors text-left group">
+                                    <div class="w-10 h-10 bg-white rounded-xl shadow-sm flex items-center justify-center text-red-500 mr-4 flex-shrink-0">
+                                        <i class="fa-solid fa-file-pdf"></i>
+                                    </div>
+                                    <div class="flex-grow">
+                                        <p class="text-sm font-semibold text-textDark">Pauta Semanal Erradicación</p>
+                                        <p class="text-[10px] text-accentBlue">Actualizado: 10 Octubre</p>
+                                    </div>
+                                    <i class="fa-solid fa-download text-accentBlue group-hover:text-pniGreen transition-colors"></i>
+                                </button>
+                                
+                                <!-- Archivo 2 -->
+                                <button onclick="downloadFile('Lista_Compra_FODMAP.pdf')" class="w-full flex items-center p-4 bg-baseGray hover:bg-pniGreenLight/50 border border-slate-100 hover:border-pniGreen/30 rounded-2xl transition-colors text-left group">
+                                    <div class="w-10 h-10 bg-white rounded-xl shadow-sm flex items-center justify-center text-red-500 mr-4 flex-shrink-0">
+                                        <i class="fa-solid fa-file-pdf"></i>
+                                    </div>
+                                    <div class="flex-grow">
+                                        <p class="text-sm font-semibold text-textDark">Lista de la Compra Low FODMAP</p>
+                                        <p class="text-[10px] text-accentBlue">Actualizado: 10 Octubre</p>
+                                    </div>
+                                    <i class="fa-solid fa-download text-accentBlue group-hover:text-pniGreen transition-colors"></i>
+                                </button>
+
+                                <!-- Archivo 3 -->
+                                <button onclick="downloadFile('Analitica_Microbiota.pdf')" class="w-full flex items-center p-4 bg-baseGray hover:bg-pniGreenLight/50 border border-slate-100 hover:border-pniGreen/30 rounded-2xl transition-colors text-left group">
+                                    <div class="w-10 h-10 bg-white rounded-xl shadow-sm flex items-center justify-center text-red-500 mr-4 flex-shrink-0">
+                                        <i class="fa-solid fa-file-pdf"></i>
+                                    </div>
+                                    <div class="flex-grow">
+                                        <p class="text-sm font-semibold text-textDark">Resultados Analítica Microbiota</p>
+                                        <p class="text-[10px] text-accentBlue">Subido: 02 Octubre</p>
+                                    </div>
+                                    <i class="fa-solid fa-download text-accentBlue group-hover:text-pniGreen transition-colors"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Columna Derecha: Agendar Próxima Cita (Calendario Simulado) -->
+                    <div class="bg-white p-8 rounded-[2rem] shadow-sm border border-slate-200">
+                        <h3 class="font-serif text-xl font-bold text-textDark mb-6 flex items-center gap-3">
+                            <i class="fa-regular fa-calendar-plus text-pniGreen"></i> Agendar Siguiente Cita
+                        </h3>
+                        
+                        <div class="bg-baseGray rounded-2xl border border-slate-200 p-5 mb-6 w-full">
+                            <div class="flex justify-between items-center mb-5">
+                                <button class="text-accentBlue hover:text-pniGreen"><i class="fa-solid fa-chevron-left"></i></button>
+                                <span class="font-bold text-textDark text-sm">Noviembre 2026</span>
+                                <button class="text-accentBlue hover:text-pniGreen"><i class="fa-solid fa-chevron-right"></i></button>
+                            </div>
+                            
+                            <div class="grid grid-cols-7 gap-1 text-center text-[10px] sm:text-xs font-bold text-accentBlue mb-3">
+                                <div>L</div><div>M</div><div>X</div><div>J</div><div>V</div><div>S</div><div>D</div>
+                            </div>
+                            
+                            <div class="grid grid-cols-7 gap-1 text-center text-xs">
+                                <!-- Días vacíos -->
+                                <div></div><div></div><div></div><div></div><div></div><div></div>
+                                <div class="py-2 hover:bg-pniGreenLight rounded-lg cursor-pointer text-textDark">1</div>
+                                
+                                <div class="py-2 hover:bg-pniGreenLight rounded-lg cursor-pointer text-textDark">2</div>
+                                <div class="py-2 hover:bg-pniGreenLight rounded-lg cursor-pointer text-textDark">3</div>
+                                <div class="py-2 hover:bg-pniGreenLight rounded-lg cursor-pointer text-textDark">4</div>
+                                <div class="py-2 hover:bg-pniGreenLight rounded-lg cursor-pointer text-textDark">5</div>
+                                <div class="py-2 bg-pniGreen text-white font-bold rounded-lg shadow-sm cursor-pointer">6</div>
+                                <div class="py-2 hover:bg-pniGreenLight rounded-lg cursor-pointer text-textDark">7</div>
+                                <div class="py-2 hover:bg-pniGreenLight rounded-lg cursor-pointer text-textDark">8</div>
+                                
+                                <div class="py-2 hover:bg-pniGreenLight rounded-lg cursor-pointer text-textDark">9</div>
+                                <div class="py-2 text-slate-300 line-through">10</div>
+                                <div class="py-2 text-slate-300 line-through">11</div>
+                                <div class="py-2 hover:bg-pniGreenLight rounded-lg cursor-pointer text-textDark">12</div>
+                                <div class="py-2 hover:bg-pniGreenLight rounded-lg cursor-pointer text-textDark">13</div>
+                                <div class="py-2 hover:bg-pniGreenLight rounded-lg cursor-pointer text-textDark">14</div>
+                                <div class="py-2 hover:bg-pniGreenLight rounded-lg cursor-pointer text-textDark">15</div>
+                            </div>
+                        </div>
+
+                        <form onsubmit="event.preventDefault(); showToast('Nueva cita registrada en tu calendario.');">
+                            <label class="block text-xs font-semibold text-accentBlue uppercase tracking-widest mb-3">Horarios Libres: Vie 6 Nov</label>
+                            <div class="grid grid-cols-2 gap-3 mb-6">
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="hora_cita" class="peer sr-only" required>
+                                    <div class="border border-slate-200 bg-white rounded-xl text-center py-3 text-sm text-textMuted peer-checked:border-pniGreen peer-checked:bg-pniGreenLight/30 peer-checked:text-pniGreen peer-checked:font-semibold transition-all hover:border-pniGreen">11:00 h</div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="hora_cita" class="peer sr-only">
+                                    <div class="border border-slate-200 bg-white rounded-xl text-center py-3 text-sm text-textMuted peer-checked:border-pniGreen peer-checked:bg-pniGreenLight/30 peer-checked:text-pniGreen peer-checked:font-semibold transition-all hover:border-pniGreen">16:30 h</div>
+                                </label>
+                            </div>
+                            <button type="submit" class="w-full bg-slate-100 hover:bg-pniGreen hover:text-white text-textDark font-medium py-4 rounded-2xl transition-colors border border-slate-200 hover:border-pniGreen">
+                                Reservar Cita de Seguimiento
+                            </button>
+                        </form>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- FOOTER LEGAL -->
+    <footer class="bg-white border-t border-slate-200 py-12 mt-auto">
+        <div class="max-w-7xl mx-auto px-6 text-center md:text-left flex flex-col md:flex-row justify-between items-center gap-6">
+            <div>
+                <div class="font-serif font-bold text-lg text-textDark mb-1">Dra. Elena Costa</div>
+                <p class="text-xs font-light text-accentBlue">Nutrición Integrativa y PNI. Nº Colegiada AND-54321.</p>
+            </div>
+            
+            <div class="text-[10px] text-accentBlue max-w-md mx-auto md:mx-0 text-center md:text-right leading-relaxed">
+                <p class="mb-2"><strong>Descargo de responsabilidad:</strong> La información y servicios proporcionados en esta web tienen fines educativos y de apoyo clínico. No sustituyen el diagnóstico o tratamiento médico de urgencia.</p>
+                <div class="flex flex-wrap justify-center md:justify-end gap-3 mt-2">
+                    <a href="#" class="hover:text-pniGreen transition">Aviso Legal</a>
+                    <span>|</span>
+                    <a href="#" class="hover:text-pniGreen transition">Política de Privacidad (RGPD)</a>
+                    <span>|</span>
+                    <a href="#" class="hover:text-pniGreen transition">Términos y Condiciones</a>
+                </div>
+            </div>
+        </div>
+        <div class="text-center text-[10px] text-slate-300 mt-8 pt-4 border-t border-slate-50">
+            &copy; 2026 Dra. Elena Costa. Desarrollado para reservas clínicas.
+        </div>
+    </footer>
+
+    <!-- Contenedor Custom Toast -->
+    <div id="toast" class="fixed bottom-10 left-1/2 transform -translate-x-1/2 bg-textDark text-white px-6 py-4 rounded-2xl shadow-2xl flex items-center gap-3 z-50 border border-slate-700 w-max max-w-[90%] text-center justify-center">
+        <i class="fa-solid fa-circle-check text-pniGreen"></i>
+        <span id="toastMessage" class="text-sm font-medium"></span>
+    </div>
+
+    <!-- PARTE JS: LÓGICA DE INTERACTIVIDAD -->
+    <script>
+        // 1. Lógica SPA: Navegación por pestañas
+        function switchTab(tabId) {
+            // Ocultar todos los contenidos
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => {
+                content.classList.remove('active');
+            });
+
+            // Quitar estilos activos de los enlaces de nav
+            const navLinks = document.querySelectorAll('.nav-link');
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+            });
+
+            // Mostrar contenido objetivo
+            const targetContent = document.getElementById(tabId);
+            if (targetContent) {
+                targetContent.classList.add('active');
+            }
+
+            // Resaltar link(s) objetivo
+            const targetLinks = document.querySelectorAll(`.nav-link[data-target="${tabId}"]`);
+            targetLinks.forEach(link => {
+                link.classList.add('active');
+            });
+
+            // Scroll suave hacia arriba al cambiar de pestaña
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 2. Lógica Menú Hamburguesa Móvil (100% funcional)
+        const btnMenu = document.getElementById('mobile-menu-btn');
+        const menuMovil = document.getElementById('mobile-menu');
+
+        // Alternar menú al tocar el icono
+        btnMenu.addEventListener('click', () => {
+            menuMovil.classList.toggle('hidden');
+        });
+
+        // Forzar cierre del menú al hacer clic en un enlace (llamado desde el HTML)
+        function closeMobileMenu() {
+            if (!menuMovil.classList.contains('hidden')) {
+                menuMovil.classList.add('hidden');
+            }
+        }
+
+        // 3. Sistema de Notificaciones Elegantes (Toast)
+        function showToast(message) {
+            const toast = document.getElementById("toast");
+            const toastMessage = document.getElementById("toastMessage");
+            
+            toastMessage.textContent = message;
+            toast.classList.add("show");
+            
+            // Ocultar después de 3.5 segundos
+            setTimeout(function(){ 
+                toast.classList.remove("show"); 
+            }, 3500);
+        }
+
+        // 4. Lógica simulada para la descarga de archivos médicos
+        function downloadFile(filename) {
+            showToast(`Descargando archivo seguro: ${filename}...`);
+            // Aquí en un entorno real iría la lógica de descarga (ej: window.open(url))
+        }
+    </script>
+</body>
+</html>
